@@ -1,0 +1,12 @@
+# Overlay on kiwi.yaml / kiwi_3d_lidar.yaml, added by navigation/launch/elevation_mapping.launch.py
+# when the realsense raw depth cloud is off (STEREO_POINTCLOUD_RAW=0 or no pointcloud processor):
+# front_cam then reads the color-aligned cloud, whose field of view is the color camera's.
+/**:
+  ros__parameters:
+    front_cam:
+      topic: /camera/depth/color/points
+      sensor_processor:
+        frustum:
+          # D435 depth cropped to the color FoV by align_depth (+-35 x +-21 deg)
+          horizontal_fov_angle: 1.20   # [rad]
+          vertical_fov_angle: 0.72     # [rad]
