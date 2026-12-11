@@ -1,7 +1,7 @@
 /**:
   ros__parameters:
-    # Default map params (no Livox). Livox bots use kiwi_map_3d_lidar.yaml when
-    # NODE_LIVOX_LIDAR=1 (see elevation_mapping.launch.py).
+    # Map params of the stereo instance. The separate Livox instance uses
+    # kiwi_map_livox.yaml (see elevation_mapping.launch.py).
     # Per-input height gating lives under <input>.sensor_processor in robots/*.yaml.
     min_update_rate: 5.0
     time_tolerance: 0.5

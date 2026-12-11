@@ -1,38 +1,10 @@
 /**:
   ros__parameters:
-    # Livox bots (NODE_LIVOX_LIDAR=1): dense near-range stereo + sparse long-range lidar.
-    # Selected by elevation_mapping.launch.py when NODE_LIVOX_LIDAR=1 (unless
-    # EM_CPU_INPUT_SOURCES_FILE overrides).
-    inputs: ["front_cam", "livox"]
-    front_cam:
-      type: pointcloud
-      # Realsense depth cloud before align_depth (full depth FoV), filtered by pointcloud_raw_processor.
-      # The color-aligned /camera/depth/color/points crops it to the color FoV.
-      topic: /camera/depth/points_filtered
-      override_frame_id: camera_depth_optical_frame_3d
-      queue_size: 1
-      publish_on_update: true
-      sensor_processor:
-        type: structured_light
-        ignore_points_above: 0.65
-        ignore_points_below: -0.5
-        cutoff_min_depth: 0.2
-        cutoff_max_depth: 50.0
-        normal_factor_a: 0.000611
-        normal_factor_b: 0.003587
-        normal_factor_c: 0.3515
-        normal_factor_d: 0.0
-        normal_factor_e: 1.0
-        lateral_factor: 0.01576
-        # STVL-style clearing: unseen cells inside this field of view decay faster (needs decay_time > 0).
-        # Geometry of the raw depth cloud above: D435 depth FoV, 89.5 x 58.3 deg from 4F042's camera_info.
-        frustum:
-          model_type: depth_camera
-          horizontal_fov_angle: 1.56   # [rad]
-          vertical_fov_angle: 1.02     # [rad]
-          min_range: 0.2               # [m] along the optical axis
-          max_range: 10.0              # [m]
-          decay_acceleration: 5.0      # [1/s^2] 0 = off (still drawn with publish_frustums); STVL rgbd_clear uses 5.0
+    # Livox-only elevation map: its own elevation_mapping instance (namespace
+    # /elevation_livox), never fused with the stereo map of robots/kiwi.yaml.
+    # Launched by elevation_mapping.launch.py when NODE_LIVOX_LIDAR=1 and
+    # ELEVATION_MAPPING_USE_LIVOX=1 (unless EM_CPU_LIVOX_INPUT_SOURCES_FILE overrides).
+    inputs: ["livox"]
     livox:
       type: pointcloud
       # Kronos' existing filtered lidar cloud (sensor_msgs/PointCloud2, native

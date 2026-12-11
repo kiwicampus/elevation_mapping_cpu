@@ -1,12 +1,12 @@
 /**:
   ros__parameters:
-    # Map params for Livox bots (NODE_LIVOX_LIDAR=1). Same defaults as kiwi_map.yaml
-    # for now — diverge here if lidar needs a larger window / different fusion.
-    # Selected by elevation_mapping.launch.py unless EM_CPU_MAP_FILE overrides.
+    # Map params of the Livox-only instance (namespace /elevation_livox). Same defaults
+    # as kiwi_map.yaml for now — diverge here if lidar needs a larger window.
+    # Selected by elevation_mapping.launch.py unless EM_CPU_LIVOX_MAP_FILE overrides.
     min_update_rate: 5.0
     time_tolerance: 0.5
     # Per-input height gating lives under <input>.sensor_processor in
-    # robots/kiwi_3d_lidar.yaml (e.g. livox.sensor_processor.ignore_points_above).
+    # robots/kiwi_livox.yaml (e.g. livox.sensor_processor.ignore_points_above).
     robot_motion_map_update/covariance_scale: 0.0
     robot_motion_map_update/covariance_scale_translation_x: 0.0
     robot_motion_map_update/covariance_scale_translation_y: 0.0
@@ -25,7 +25,7 @@
     mahalanobis_distance_threshold: 1.5
     multi_height_noise: 0.001
     fused_map_publishing_rate: 0.0
-    enable_visibility_cleanup: false # ray tracing off: in-FoV clearing done by the frustum decay (decay_acceleration in robots/kiwi_3d_lidar.yaml)
+    enable_visibility_cleanup: false # ray tracing off: in-FoV clearing done by the frustum decay (decay_acceleration in robots/kiwi_livox.yaml)
     visibility_cleanup_rate: 1.0
     scanning_duration: 0.1
     decay_time: 7.0 # [s] remove cells not measured for this long (out-of-FoV leftovers). 0 disables.
