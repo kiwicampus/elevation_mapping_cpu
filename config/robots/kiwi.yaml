@@ -1,7 +1,7 @@
 /**:
   ros__parameters:
-    # Default (no Livox): stereo depth only. Livox bots use kiwi_3d_lidar.yaml
-    # selected by elevation_mapping.launch.py when NODE_LIVOX_LIDAR=1.
+    # Stereo depth only, on every bot. Livox bots run a second, separate instance
+    # with robots/kiwi_livox.yaml (see elevation_mapping.launch.py).
     inputs: ["front_cam"]
     front_cam:
       type: pointcloud
