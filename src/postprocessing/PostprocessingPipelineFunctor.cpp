@@ -55,6 +55,11 @@ std::vector<std::string> selectExistingLayers(const grid_map::GridMap& gridMap, 
 }
 
 grid_map::GridMap PostprocessingPipelineFunctor::operator()(GridMap& inputMap) {
+  // The raw map is a circular buffer that rotates as the robot moves. Consumers that index
+  // the message data directly, like the costmap's elevation_grid_layer, assume it starts at
+  // index (0, 0), as traversability_estimation's get_raw_submap copies did. Unrotated, every
+  // path below (and every filter output, which copies its input) publishes it that way.
+  inputMap.convertToDefaultStartIndex();
   if (not filterChainConfigured_) {
     RCLCPP_WARN_ONCE(nodeHandle_->get_logger(), "No postprocessing pipeline was configured. Forwarding the raw elevation map!");
     return inputMap;
