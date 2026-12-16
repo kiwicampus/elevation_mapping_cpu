@@ -87,6 +87,15 @@ class PostprocessingPipelineFunctor {
 
   //! Flag indicating if the filter chain was successfully configured.
   bool filterChainConfigured_;
+
+  //! Layers to publish; empty publishes all of them.
+  std::vector<std::string> outputLayers_;
 };
+
+/**
+ * The requested layers that exist in the map, in the requested order.
+ * GridMapRosConverter::toMessage throws on a missing layer, e.g. before a filter created it.
+ */
+std::vector<std::string> selectExistingLayers(const grid_map::GridMap& gridMap, const std::vector<std::string>& requested);
 
 }  // namespace elevation_mapping

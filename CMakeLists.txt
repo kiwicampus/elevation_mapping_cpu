@@ -204,6 +204,7 @@ if(BUILD_TESTING)
     test/ElevationMapTest.cpp
     test/FrustumTest.cpp
     test/SensorProcessorFrustumTest.cpp
+    test/PostprocessingRateLimiterTest.cpp
   )
   target_link_libraries(test_${PROJECT_NAME}_elevation_map
     ${PROJECT_NAME}_library

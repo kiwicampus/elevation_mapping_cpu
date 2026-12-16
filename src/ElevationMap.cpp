@@ -43,6 +43,7 @@ ElevationMap::ElevationMap(std::shared_ptr<rclcpp::Node> nodeHandle)
       fusedMap_({"elevation", "upper_bound", "lower_bound", "color"}),
       // FIXME: Postprocessor num threads should be same as number of filters
       postprocessorPool_(nodeHandle_->get_parameter("postprocessor_num_threads").as_int(), nodeHandle_),
+      postprocessRateLimiter_(nodeHandle_->get_parameter("postprocessor_max_rate").as_double()),
       hasUnderlyingMap_(false),
       minVariance_(0.000009),
       maxVariance_(0.0009),
@@ -609,9 +610,18 @@ bool ElevationMap::postprocessAndPublishRawElevationMap() {
     return false;
   }
 
+  // Before the copy: a skipped update costs nothing.
+  if (!postprocessRateLimiter_.tryAcquire(nodeHandle_->get_clock()->now().nanoseconds())) {
+    return false;
+  }
   grid_map::GridMap rawMapCopy = rawMap_;
   scopedLock.unlock();
-  return postprocessorPool_.runTask(rawMapCopy);
+  if (!postprocessorPool_.runTask(rawMapCopy)) {
+    // Worker still busy with the previous map: let the next update retry.
+    postprocessRateLimiter_.release();
+    return false;
+  }
+  return true;
 }
 
 bool ElevationMap::publishFusedElevationMap() {

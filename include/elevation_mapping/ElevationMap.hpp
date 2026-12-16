@@ -27,6 +27,7 @@
 // Elevation Mapping
 #include "elevation_mapping/Frustum.hpp"
 #include "elevation_mapping/PointXYZRGBConfidenceRatio.hpp"
+#include "elevation_mapping/postprocessing/PostprocessingRateLimiter.hpp"
 #include "elevation_mapping/postprocessing/PostprocessorPool.hpp"
 
 namespace elevation_mapping {
@@ -302,6 +303,9 @@ class ElevationMap {
 
   //! Thread Pool to handle raw map postprocessing filter pipelines.
   PostprocessorPool postprocessorPool_;
+
+  //! Caps the raw map postprocessing rate (postprocessor_max_rate, declared by postprocessorPool_).
+  PostprocessingRateLimiter postprocessRateLimiter_;
 
   //! True if underlying map has been set, false otherwise.
   bool hasUnderlyingMap_;

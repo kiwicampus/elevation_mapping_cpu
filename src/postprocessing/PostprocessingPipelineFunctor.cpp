@@ -40,8 +40,19 @@ PostprocessingPipelineFunctor::~PostprocessingPipelineFunctor() = default;
 void PostprocessingPipelineFunctor::readParameters() { 
   nodeHandle_->get_parameter("output_topic", outputTopic_);
   nodeHandle_->get_parameter("postprocessor_pipeline_name", filterChainParametersName_);
-  
+  nodeHandle_->get_parameter("postprocessor_output_layers", outputLayers_);
+}
+
+std::vector<std::string> selectExistingLayers(const grid_map::GridMap& gridMap, const std::vector<std::string>& requested) {
+  std::vector<std::string> layers;
+  layers.reserve(requested.size());
+  for (const auto& layer : requested) {
+    if (gridMap.exists(layer)) {
+      layers.push_back(layer);
+    }
   }
+  return layers;
+}
 
 grid_map::GridMap PostprocessingPipelineFunctor::operator()(GridMap& inputMap) {
   if (not filterChainConfigured_) {
@@ -73,8 +84,11 @@ grid_map::GridMap PostprocessingPipelineFunctor::operator()(GridMap& inputMap) {
 
 void PostprocessingPipelineFunctor::publish(const GridMap& gridMap) const {
   // Publish filtered output grid map.
-  std::unique_ptr<grid_map_msgs::msg::GridMap> outputMessage;
-  outputMessage = grid_map::GridMapRosConverter::toMessage(gridMap);
+  // Serializing only the layers consumers read keeps the message small: the raw map has
+  // ~12 layers and the filters add more.
+  std::unique_ptr<grid_map_msgs::msg::GridMap> outputMessage =
+      outputLayers_.empty() ? grid_map::GridMapRosConverter::toMessage(gridMap)
+                            : grid_map::GridMapRosConverter::toMessage(gridMap, selectExistingLayers(gridMap, outputLayers_));
   publisher_->publish(std::move(outputMessage));  
   RCLCPP_DEBUG(nodeHandle_->get_logger(), "Elevation map raw has been published.");
 }

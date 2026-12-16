@@ -13,6 +13,10 @@ namespace elevation_mapping {
 PostprocessorPool::PostprocessorPool(std::size_t poolSize, std::shared_ptr<rclcpp::Node>& nodeHandle) {
   nodeHandle->declare_parameter("output_topic", std::string("elevation_map_raw_post"));
   nodeHandle->declare_parameter("postprocessor_pipeline_name", rclcpp::ParameterValue(std::string("postprocessor_pipeline")));
+  // Layers published on output_topic; empty publishes every layer of the postprocessed map.
+  nodeHandle->declare_parameter("postprocessor_output_layers", std::vector<std::string>{});
+  // Maximum postprocessing rate [Hz]; 0 postprocesses after every map update.
+  nodeHandle->declare_parameter("postprocessor_max_rate", 0.0);
 
   for (std::size_t i = 0; i < poolSize; ++i) {
     // Add worker to the collection.
