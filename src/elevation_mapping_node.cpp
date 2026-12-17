@@ -14,13 +14,14 @@ int main(int argc, char** argv) {
      
   auto nodeHandle = rclcpp::Node::make_shared("elevation_mapping");
 
-  nodeHandle->declare_parameter("num_callback_threads", 5);
   nodeHandle->declare_parameter("postprocessor_num_threads", 1);
 
   elevation_mapping::ElevationMapping elevationMap(nodeHandle);  
 
-  // Spin
-  rclcpp::executors::MultiThreadedExecutor executor(rclcpp::ExecutorOptions(), nodeHandle->get_parameter("num_callback_threads").as_int());
+  // Spin. Single-threaded: the subscriptions, timers and most services share the node's mutually exclusive
+  // default group, so extra executor threads ran nothing in parallel and only contended on the wait set
+  // (about 5 % of a core per mapper on the robot). Postprocessing has its own thread pool.
+  rclcpp::executors::SingleThreadedExecutor executor;
   executor.add_node(nodeHandle);
   executor.spin();
   //rclcpp::spin(nodeHandle);
