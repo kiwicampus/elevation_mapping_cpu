@@ -410,9 +410,6 @@ This is the main Robot-Centric Elevation Mapping node. It uses the distance sens
 
     Enable/disable a continuous clean-up of the elevation map. If enabled, on arrival of each new sensor data the elevation map will be cleared and filled up only with the latest data from the sensor. When continuous clean-up is enabled, visibility clean-up will automatically be disabled since it is not needed in this case.
     
-* **`num_callback_threads`** (int, default: 1, min: 1)
-    The number of threads to use for processing callbacks. More threads results in higher throughput, at cost of more resource usage. 
-
 * **`postprocessor_pipeline_name`** (string, default: postprocessor_pipeline)
 
     The name of the pipeline to execute for postprocessing. It expects a pipeline configuration to be loaded in the private namespace of the node under this name. 
