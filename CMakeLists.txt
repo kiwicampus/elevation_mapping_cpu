@@ -24,6 +24,7 @@ find_package(kindr_ros REQUIRED)
 find_package(message_filters REQUIRED)
 find_package(pcl_ros REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
@@ -125,6 +126,26 @@ target_link_libraries(${PROJECT_NAME}_library
   pthread  
 )
 
+# Both static libraries end up inside the component's shared library
+set_target_properties(${PROJECT_NAME}_pcl_types ${PROJECT_NAME}_library PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+#############
+# Component #
+#############
+
+# The mapper as a component, to run in a container with its traversability node
+add_library(${PROJECT_NAME}_component SHARED
+  src/ElevationMappingComponent.cpp
+)
+ament_target_dependencies(${PROJECT_NAME}_component
+  ${DEPENDENCIES}
+  rclcpp_components
+)
+target_link_libraries(${PROJECT_NAME}_component
+  ${PROJECT_NAME}_library
+)
+rclcpp_components_register_nodes(${PROJECT_NAME}_component "elevation_mapping::ElevationMappingComponent")
+
 ##############
 # Executable #
 ##############
@@ -152,7 +173,7 @@ ament_target_dependencies(listener
 
 
 target_link_libraries(${PROJECT_NAME}
-  ${PROJECT_NAME}_library
+  ${PROJECT_NAME}_component
 )
 
 #############
@@ -163,6 +184,7 @@ install(TARGETS
     # ${PROJECT_NAME}
   ${PROJECT_NAME}_pcl_types
   ${PROJECT_NAME}_library
+  ${PROJECT_NAME}_component
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin

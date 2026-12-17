@@ -173,7 +173,8 @@ ElevationMapping::~ElevationMapping() {
     // visibilityCleanupQueue_.clear();
   }
 
-  rclcpp::shutdown();
+  // No rclcpp::shutdown() here: the context belongs to the process, and in a component container it would stop
+  // every other node in it. main() shuts down after spinning.
 
   // Join threads.
   /*if (fusionServiceThread_.joinable()) {
