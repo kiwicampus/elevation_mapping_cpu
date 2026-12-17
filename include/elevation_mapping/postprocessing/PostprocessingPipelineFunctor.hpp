@@ -8,10 +8,13 @@
 
 #pragma once
 
-#include <rclcpp/rclcpp.hpp>
 #include <filters/filter_chain.hpp>
 #include <grid_map_core/GridMap.hpp>
 #include <grid_map_ros/grid_map_ros.hpp>
+#include <memory>
+#include <rclcpp/rclcpp.hpp>
+#include <string>
+#include <vector>
 
 namespace elevation_mapping {
  
@@ -97,5 +100,13 @@ class PostprocessingPipelineFunctor {
  * GridMapRosConverter::toMessage throws on a missing layer, e.g. before a filter created it.
  */
 std::vector<std::string> selectExistingLayers(const grid_map::GridMap& gridMap, const std::vector<std::string>& requested);
+
+/**
+ * The message with the requested layers that exist (all layers if none are requested). Its basic layers are those
+ * of the map it carries: GridMapRosConverter::toMessage copies all of them, and a reader such as RViz's GridMap
+ * display then throws on a basic layer the message does not have (isValid looks up every basic layer).
+ */
+std::unique_ptr<grid_map_msgs::msg::GridMap> toOutputMessage(const grid_map::GridMap& gridMap,
+                                                             const std::vector<std::string>& outputLayers);
 
 }  // namespace elevation_mapping

@@ -8,9 +8,10 @@
  *  Note. Large parts are adopted from grid_map_demos/FiltersDemo.cpp.
  */
 
-#include <grid_map_ros/grid_map_ros.hpp>
-
 #include "elevation_mapping/postprocessing/PostprocessingPipelineFunctor.hpp"
+
+#include <algorithm>
+#include <grid_map_ros/grid_map_ros.hpp>
 
 namespace elevation_mapping {
 
@@ -54,6 +55,22 @@ std::vector<std::string> selectExistingLayers(const grid_map::GridMap& gridMap, 
   return layers;
 }
 
+std::unique_ptr<grid_map_msgs::msg::GridMap> toOutputMessage(const grid_map::GridMap& gridMap,
+                                                             const std::vector<std::string>& outputLayers) {
+  if (outputLayers.empty()) {
+    return grid_map::GridMapRosConverter::toMessage(gridMap);
+  }
+  auto message = grid_map::GridMapRosConverter::toMessage(gridMap, selectExistingLayers(gridMap, outputLayers));
+  auto& basic = message->basic_layers;
+  const auto& layers = message->layers;
+  basic.erase(std::remove_if(basic.begin(), basic.end(),
+                             [&layers](const std::string& layer) {
+                               return std::find(layers.begin(), layers.end(), layer) == layers.end();
+                             }),
+              basic.end());
+  return message;
+}
+
 grid_map::GridMap PostprocessingPipelineFunctor::operator()(GridMap& inputMap) {
   // The raw map is a circular buffer that rotates as the robot moves. Consumers that index
   // the message data directly, like the costmap's elevation_grid_layer, assume it starts at
@@ -91,10 +108,7 @@ void PostprocessingPipelineFunctor::publish(const GridMap& gridMap) const {
   // Publish filtered output grid map.
   // Serializing only the layers consumers read keeps the message small: the raw map has
   // ~12 layers and the filters add more.
-  std::unique_ptr<grid_map_msgs::msg::GridMap> outputMessage =
-      outputLayers_.empty() ? grid_map::GridMapRosConverter::toMessage(gridMap)
-                            : grid_map::GridMapRosConverter::toMessage(gridMap, selectExistingLayers(gridMap, outputLayers_));
-  publisher_->publish(std::move(outputMessage));  
+  publisher_->publish(toOutputMessage(gridMap, outputLayers_));
   RCLCPP_DEBUG(nodeHandle_->get_logger(), "Elevation map raw has been published.");
 }
 

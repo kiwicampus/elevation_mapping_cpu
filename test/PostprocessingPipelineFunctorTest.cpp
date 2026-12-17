@@ -66,3 +66,34 @@ TEST_F(PostprocessingPipelineFunctorTest, OutputHasDefaultStartIndexAndSameValue
   EXPECT_EQ(message->outer_start_index, 0u);
   EXPECT_EQ(message->inner_start_index, 0u);
 }
+
+// RViz's GridMap display calls isValid on every cell, which looks up each basic layer: a basic layer missing from
+// the message made it throw and close RViz.
+TEST_F(PostprocessingPipelineFunctorTest, OutputMessageKeepsOnlyThePublishedBasicLayers) {
+  grid_map::GridMap map({"elevation", "variance", "traversability_slope"});
+  map.setFrameId("odom");
+  map.setGeometry(grid_map::Length(1.0, 1.0), 0.1);
+  map.setBasicLayers({"elevation", "variance"});
+  map["elevation"].setConstant(0.5f);
+  map["variance"].setConstant(0.01f);
+  map["traversability_slope"].setConstant(1.0f);
+
+  const auto message = elevation_mapping::toOutputMessage(map, {"elevation", "traversability_slope"});
+
+  EXPECT_EQ(message->layers, (std::vector<std::string>{"elevation", "traversability_slope"}));
+  EXPECT_EQ(message->basic_layers, (std::vector<std::string>{"elevation"}));
+  grid_map::GridMap received;
+  ASSERT_TRUE(grid_map::GridMapRosConverter::fromMessage(*message, received));
+  EXPECT_NO_THROW(EXPECT_TRUE(received.isValid(grid_map::Index(0, 0))));
+}
+
+TEST_F(PostprocessingPipelineFunctorTest, OutputMessageWithoutSelectionKeepsEverything) {
+  grid_map::GridMap map({"elevation", "variance"});
+  map.setGeometry(grid_map::Length(1.0, 1.0), 0.1);
+  map.setBasicLayers({"elevation", "variance"});
+
+  const auto message = elevation_mapping::toOutputMessage(map, {});
+
+  EXPECT_EQ(message->layers, (std::vector<std::string>{"elevation", "variance"}));
+  EXPECT_EQ(message->basic_layers, (std::vector<std::string>{"elevation", "variance"}));
+}
